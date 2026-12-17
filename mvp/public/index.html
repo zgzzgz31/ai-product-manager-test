@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵盾代接 · ShieldCall Local</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="studio">
+    <!-- 顶部极简导航栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="brand-name">灵盾代接</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-tag">网页模拟 · 未接入蜂窝电话</span>
+      </div>
+
+      <!-- 三端界面预览 -->
+      <div class="segmented" role="tablist" aria-label="模拟机型切换">
+        <button class="seg-btn active" data-device="iphone">iPhone</button>
+        <button class="seg-btn" data-device="xiaomi">小米</button>
+        <button class="seg-btn" data-device="huawei">华为</button>
+      </div>
+
+      <!-- 右侧操作组 -->
+      <div class="topbar-actions">
+        <span id="bridgePill" class="nav-pill bridge-pill hidden" title="本机真机桥接已连接（仅信令/控制状态以实际回执为准）">
+          <span class="dot green pulse"></span>
+          <span id="bridgePillText">真机桥接已连</span>
+        </span>
+        <button id="btnImport" class="nav-pill">导入转写</button>
+        <button id="btnDualEnd" class="nav-pill" title="双端实时联动拨打">
+          <span id="dualPeerDot" class="dot neutral"></span>
+          <span id="dualPeerText">双端拨打</span>
+        </button>
+
+        <button id="btnAudioToggle" class="nav-pill active" title="开关语音播报">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>语音</span>
+        </button>
+
+        <button id="btnNotifyPerm" class="nav-pill" title="开启浏览器桌面通知">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>通知</span>
+        </button>
+
+        <button id="btnOpenSettings" class="nav-pill model-pill" title="切换模型与本地策略">
+          <span id="engineBadgeDot" class="dot green"></span>
+          <span id="engineBadgeText">离线规则引擎</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 三区主工作台 -->
+    <main class="workspace">
+      <!-- 左侧栏：精简来电场景抽屉 -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span class="eyebrow">模拟来电场景</span>
+          <div class="switch-group">
+            <label class="mini-check" title="开启后按剧本自动推进对方语音">
+              <input type="checkbox" id="chkAutoScript" checked />
+              <span>自动剧本</span>
+            </label>
+            <label class="mini-check warn" title="模拟弱网超时自动切本地离线留言">
+              <input type="checkbox" id="chkWeakNet" />
+              <span>弱网</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="scenario-list" id="scenarioGrid">
+          <!-- JS 渲染 9 条来电场景（7 条陌生防骚扰 + 2 条防误拦对照） -->
+        </div>
+
+        <!-- 现场插话/自由出题 -->
+        <div class="caller-composer">
+          <div class="composer-head">
+            <span class="eyebrow">来电方实时插话</span>
+            <span id="callerMicState" class="state-chip">待接通</span>
+          </div>
+          <div class="input-group">
+            <input
+              type="text"
+              id="callerTextInput"
+              placeholder="通话中输入对方话术，按回车发送…"
+              disabled
+            />
+            <button id="btnCallerSend" class="btn-icon-solid" disabled title="发送">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="composer-actions">
+            <button id="btnCallerMic" class="btn-subtle" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              <span>语音扮演来电</span>
+            </button>
+            <button id="btnTriggerNextLine" class="btn-subtle" disabled>下一句</button>
+          </div>
+        </div>
+
+        <!-- 折叠式三端权限与架构速查 -->
+        <details class="os-drawer">
+          <summary>
+            <span id="osDrawerTitle">iPhone (iOS 26) 能力与限制</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="os-drawer-body" id="osFeasibilityCard"></div>
+        </details>
+      </aside>
+
+      <!-- 中央视觉焦点：手机界面预览 -->
+      <section class="stage">
+        <div class="phone-bezel" id="phoneFrame" data-os="iphone">
+          <div class="phone-screen">
+            <!-- 模拟状态栏 -->
+            <div class="sys-bar">
+              <span class="sys-time" id="phoneClock">21:27</span>
+              <div class="sys-cutout" id="phoneNotch"></div>
+              <div class="sys-right">
+                <span class="hfp-dot" title="此为网页模拟">模拟</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                <span class="battery">94%</span>
+              </div>
+            </div>
+
+            <!-- 顶部实时通知胶囊（灵动岛 / 焦点通知 / 实况窗） -->
+            <div class="capsule idle" id="liveCapsule">
+              <div class="cap-left">
+                <span class="cap-dot" id="capsuleDot"></span>
+                <div class="cap-copy">
+                  <div class="cap-title" id="capsuleTitle">网页代接演示已就绪</div>
+                  <div class="cap-sub" id="capsuleSub">iPhone 16 Pro · 界面预览</div>
+                </div>
+              </div>
+              <div class="cap-right">
+                <div class="wave-bars" id="capsuleWave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="cap-timer" id="callTimer">00:00</span>
+              </div>
+            </div>
+
+            <!-- 来电振铃遮罩（仅在振铃时出现） -->
+            <div class="ring-sheet hidden" id="ringingOverlay">
+              <div class="ring-tag" id="ringTag">本地来电风控判定中</div>
+              <div class="ring-circle">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div class="ring-number" id="ringPhone">010-5839-2210</div>
+              <div class="ring-loc" id="ringMeta">北京 · 固话</div>
+              <div class="ring-timer" id="ringCountdown">1.5 秒后自动代接…</div>
+              <div class="ring-btns">
+                <button id="btnManualRejectNow" class="btn-ring-decline">挂断</button>
+                <button id="btnManualAnswerNow" class="btn-ring-accept">亲自接听</button>
+              </div>
+            </div>
+
+            <!-- 真实手机通话头部（通话中展现大号号码、身份与状态） -->
+            <div class="call-hero hidden" id="activeCallHeader">
+              <div class="call-hero-top">
+                <div class="call-hero-main">
+                  <div class="call-hero-title" id="callHeroTitle">010-5839-2210</div>
+                  <div class="call-hero-sub" id="callHeroSub">北京 · 固话 · 陌生号码</div>
+                </div>
+                <span class="call-mode-pill" id="callModePill">AI 代接中</span>
+              </div>
+              <!-- 实时意图判定与实体提取 -->
+              <div class="live-meta hidden" id="intentRadar">
+                <div class="meta-top">
+                  <div class="meta-id">
+                    <span class="meta-label">推测身份 · 未核实</span>
+                    <span class="meta-val" id="radarIdentity">识别中…</span>
+                  </div>
+                  <span class="intent-badge neutral" id="radarIntent">分析中</span>
+                </div>
+                <div id="radarEvidence" class="decision-note" aria-live="polite"></div>
+                <div class="entity-row" id="radarEntities"></div>
+              </div>
+            </div>
+
+            <!-- 实时语音转文字区标题条（通话中显示） -->
+            <div class="caption-bar hidden" id="liveCaptionHeader">
+              <span class="cap-rec"><span class="dot green pulse"></span>对话记录</span>
+              <span class="cap-hint" id="captionChannelNote">网页模拟</span>
+            </div>
+
+            <!-- 全程实时对话字幕流 -->
+            <div class="chat-stream" id="transcriptStream">
+              <div class="idle-placeholder" id="emptyCallState">
+                <div class="idle-mark">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h3>等待模拟来电</h3>
+                <p>选择左侧场景，或打开双端拨打自由出题。</p>
+                <div class="idle-foot">双端网页模拟 · 无真实电话接入</div>
+              </div>
+            </div>
+
+            <!-- 挂断后手机屏内自动滑出的「通话纪要速报卡」 -->
+            <div class="postcall-sheet hidden" id="postCallSheet">
+              <div class="postcall-head">
+                <span class="postcall-badge">本次通话会议纪要已生成</span>
+                <button id="btnDismissPostCall" class="btn-close sm" aria-label="返回待机">✕</button>
+              </div>
+              <div class="postcall-title-row">
+                <div class="postcall-title" id="postCallTitle">金融/助贷营销机构</div>
+                <span class="sc-pill spam" id="postCallIntent">推销营销</span>
+              </div>
+              <div class="postcall-summary" id="postCallSummary">摘要加载中…</div>
+              <div class="postcall-callback" id="postCallCallback">回电建议：无需回电</div>
+              <div class="postcall-actions">
+                <button id="btnPostCallViewFull" class="btn-primary-dark sm">查看完整纪要</button>
+                <button id="btnPostCallBlacklist" class="btn-ghost-danger">拉黑此号</button>
+              </div>
+            </div>
+
+            <!-- 手机底部通话操作坞 -->
+            <div class="call-dock" id="phoneControls">
+              <!-- AI 代接控制态 -->
+              <div class="dock-ai" id="controlAiMode">
+                <div class="quick-bar" id="quickDirectives">
+                  <button class="q-pill" data-directive="让他放门口或菜鸟驿站" disabled>放门口 / 驿站</button>
+                  <button class="q-pill" data-directive="说我在开会，请发短信联系" disabled>开会中发短信</button>
+                  <button class="q-pill" data-directive="礼貌拒绝并挂断" disabled>礼貌挂断</button>
+                </div>
+                <div class="dock-main-row">
+                  <div class="route-pills" role="group" aria-label="模拟接管通道" title="仅预览，不控制系统音频">
+                    <button class="r-btn active" data-route="免提扬声器" title="免提">免提</button>
+                    <button class="r-btn" data-route="蓝牙耳机" title="耳机">耳机</button>
+                    <button class="r-btn" data-route="手机听筒" title="听筒">听筒</button>
+                  </div>
+                  <button id="btnTakeover" class="btn-takeover-main" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span>一键接管通话</span>
+                  </button>
+                  <button id="btnHangupAi" class="btn-hangup-round" disabled title="挂断通话">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 人工接管控制态 -->
+              <div class="dock-human hidden" id="controlHumanMode">
+                <div class="brief-strip" id="takeoverBriefCard">
+                  <span class="brief-tag">3秒速览</span>
+                  <span id="takeoverBriefText">对方核心事由将置顶显示</span>
+                </div>
+                <div class="human-bar">
+                  <div class="human-bar-left">
+                    <span class="dot green pulse"></span>
+                    <span id="humanRouteLabel">已接管（免提扬声器）· AI 已退出</span>
+                  </div>
+                  <div class="mic-bar" title="机主实时麦克风电平">
+                    <div class="mic-bar-fill" id="humanMicMeter"></div>
+                  </div>
+                </div>
+                <div class="human-route-row" role="group" aria-label="预览输出选项，不控制系统音频">
+                  <span class="hr-label">模拟路由</span>
+                  <div class="hr-pills">
+                    <button class="r-btn active" data-route="免提扬声器">免提</button>
+                    <button class="r-btn" data-route="蓝牙耳机">耳机</button>
+                    <button class="r-btn" data-route="手机听筒">听筒</button>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <input type="text" id="humanTextInput" placeholder="在此打字，或开启语音转文字…" />
+                  <button id="btnHumanSend" class="btn-icon-green" title="发送">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
+                <div id="voiceRow" class="voice-row hidden"><button id="ownerVoice" class="btn-subtle">开启原声</button><span id="voiceStatus">双方开麦后直连，不录音</span></div>
+                <div class="human-footer-btns">
+                  <button id="btnHumanMicToggle" class="btn-subtle">语音转文字</button>
+                  <button id="btnPrivacyPause" class="btn-subtle">暂停记录</button>
+                  <button id="btnHangupHuman" class="btn-end-call">结束并生成纪要</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧工作区：飞书妙记 / Linear 风格独立视图 -->
+      <section class="inspector">
+        <div class="tab-bar">
+          <button class="tab-item active" data-tab="reports">会议纪要</button>
+          <button class="tab-item" data-tab="history">历史记录 <span class="tab-count" id="historyCount">0</span></button>
+          <button class="tab-item" data-tab="eval">AI 评测 <span class="tab-count">48</span></button>
+          <button class="tab-item" data-tab="telemetry">事件日志</button>
+        </div>
+
+        <!-- Tab 1：舒展的会议纪要文档 -->
+        <div class="tab-panel active" id="tabReports">
+          <div class="doc-canvas" id="reportDetail">
+            <div class="empty-inspector">挂断通话后，将在此自动生成结构化会议纪要。</div>
+          </div>
+        </div>
+
+        <!-- Tab 2：干净的历史记录库 -->
+        <div class="tab-panel" id="tabHistory">
+          <div class="multi-device-bar" id="multiDeviceBar"></div>
+          <div class="panel-toolbar">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select id="historyFilter" class="select-clean" aria-label="筛选记录">
+                <option value="all">全部通话记录</option>
+                <option value="urgent">高优 / 需回电</option>
+                <option value="spam">推销 / 诈骗拦截</option>
+                <option value="safe">快递 / 常规通知</option>
+              </select>
+              <select id="historyDeviceFilter" class="select-clean" aria-label="按终端筛选">
+                <option value="all">全部终端</option>
+                <option value="iphone">iPhone</option>
+                <option value="xiaomi">小米</option>
+                <option value="huawei">华为</option>
+                <option value="other">其他来源</option>
+              </select>
+            </div>
+            <button id="btnClearHistory" class="btn-ghost-danger">清空本地记录</button>
+          </div>
+          <div class="history-table" id="historyList"></div>
+        </div>
+
+        <!-- Tab 3：策略回归面板 -->
+        <div class="tab-panel" id="tabEval">
+          <div class="panel-toolbar">
+            <div>
+              <div class="toolbar-title">策略回归 · 48 组含多轮对抗</div>
+              <div class="toolbar-sub" id="evalEngineNote">默认使用本地规则</div>
+            </div>
+            <button id="btnRunEval" class="btn-primary-dark">运行评测</button>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-card">
+              <div class="m-label">总体通过率</div>
+              <div class="m-val" id="evalPassRate">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">意图准确率</div>
+              <div class="m-val" id="evalIntentAcc">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">重要来电误挂</div>
+              <div class="m-val" id="evalFalseKill">--</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">红线通过率</div>
+              <div class="m-val" id="evalGuardrail">--</div>
+            </div>
+          </div>
+
+          <div class="eval-scroll" id="evalList">
+            <div class="empty-inspector">点击右上角 <strong>运行评测</strong>，运行 48 组文本用例，包含伪装身份、临时变更诉求和正常回访。样本通过率不能代表真实通话表现。</div>
+          </div>
+        </div>
+
+        <!-- Tab 4：底层 HFP 信号与延迟监控 -->
+        <div class="tab-panel" id="tabTelemetry">
+          <div class="metric-row">
+            <div class="metric-card">
+              <div class="m-label">本轮接口往返</div>
+              <div class="m-val" id="kpiLlmLatency">-- ms</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">前端停止播放</div>
+              <div class="m-val green" id="kpiTakeoverLatency">-- ms</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">已处理轮次</div>
+              <div class="m-val" id="kpiCallCost">0</div>
+            </div>
+            <div class="metric-card">
+              <div class="m-label">TTS 首声延迟</div>
+              <div class="m-val sm" id="kpiTtsLatency">-- ms</div>
+            </div>
+          </div>
+
+          <div class="panel-toolbar compact">
+            <span class="toolbar-sub">网页事件与策略决策 · 不代表真机回执</span>
+            <button id="btnClearLogs" class="btn-subtle">清空</button>
+          </div>
+          <div class="console-box" id="telemetryLog"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="settingsTitle">模型与本地代接设置</h3>
+        <button id="btnCloseSettings" class="btn-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <div class="sec-title">大模型引擎</div>
+          <div class="server-key-banner hidden" id="serverKeyBanner">
+            <span class="dot green"></span>
+            <span id="serverKeyText">本地后端已安全加载 DeepSeek 默认配置（deepseek-flash）</span>
+          </div>
+          <div class="preset-row">
+            <button class="chip-btn" data-preset="server_deepseek">DeepSeek Flash（在线）</button>
+            <button class="chip-btn" data-preset="deepseek_pro">DeepSeek V4 Pro</button>
+            <button class="chip-btn" data-preset="qwen">通义千问</button>
+            <button class="chip-btn" data-preset="doubao">豆包</button>
+            <button class="chip-btn" data-preset="openai">OpenAI</button>
+            <button class="chip-btn" data-preset="local">仅离线规则引擎</button>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>API Base URL</span>
+              <input type="text" id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1" />
+            </label>
+            <label>
+              <span>模型名称（Model）</span>
+              <input type="text" id="cfgModel" placeholder="deepseek-flash" />
+            </label>
+            <label class="full">
+              <span>自定义 API Key（留空可用服务端配置，仅本页临时使用）</span>
+              <input type="password" id="cfgApiKey" placeholder="留空即复用本地 .env.local 中的安全 Key" />
+            </label>
+          </div>
+          <div class="inline-row">
+            <button id="btnTestConn" class="btn-subtle">测试连通性</button>
+            <span id="testConnStatus" class="status-msg"></span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="sec-title">代接与隐私设置</div>
+          <p class="review-hint">选择在线模型时，部分脱敏后的文字可能发往该服务。导入、白名单纪要只用本地规则。浏览器语音识别可能由系统在线处理。</p>
+          <label class="review-hint"><input type="checkbox" id="cfgHumanRecord"> 接管后继续保存双方文字（原声通话始终不录音）</label>
+          <div class="form-grid">
+            <label>
+              <span>音色 · 选微软语音将联网并缓存合成音频</span>
+              <div class="input-group">
+                <select id="cfgAiVoice">
+                  <option value="zh-CN-XiaoxiaoNeural">晓晓（自然温柔女助理 · 推荐）</option>
+                  <option value="zh-CN-XiaoyiNeural">晓伊（干练清脆职场女声）</option>
+                  <option value="zh-CN-YunxiNeural">云希（自然沉稳男助理）</option>
+                  <option value="zh-CN-YunyangNeural">云扬（专业商务男声）</option>
+                  <option value="zh-CN-liaoning-XiaobeiNeural">晓北（东北亲和风 · 趣味）</option>
+                  <option value="browser">浏览器语音（依系统设置，可能联网）</option>
+                </select>
+                <button id="btnPreviewVoice" class="btn-subtle" type="button">试听</button>
+              </div>
+            </label>
+            <label>
+              <span>陌生来电自动接听延时</span>
+              <select id="cfgAnswerDelay">
+                <option value="1500">1.5 秒（演示推荐）</option>
+                <option value="3000">3 秒（标准防骚扰）</option>
+                <option value="6000">6 秒（温和兜底）</option>
+              </select>
+            </label>
+            <label>
+              <span>确认推销后自动挂断</span>
+              <select id="cfgAutoHangup">
+                <option value="true">开启（礼貌拒绝后自动挂断）</option>
+                <option value="false">关闭（仅提示，手动挂断）</option>
+              </select>
+            </label>
+            <label class="full">
+              <span>快递 / 外卖默认代收偏好</span>
+              <input type="text" id="cfgCourierPref" value="普通件请放菜鸟驿站或丰巢快递柜，生鲜件请放家门口并敲门" />
+            </label>
+            <label class="full">
+              <span>开场白须说明 AI 身份、转写与纪要用途</span>
+              <input type="text" id="cfgOpeningText" value="您好，我是机主的 AI 通话助手，本次通话将为您实时转写，请问您哪位、有什么事？" />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="sec-title">本地黑白名单规则库（持久化至 mvp/data/rules.json）</div>
+          <div class="rules-summary-box">
+            <div>
+              <div class="rules-sub">通讯录白名单（命中直接正常响铃，AI 零干预）</div>
+              <div class="rule-chip-list" id="whitelistChipList"></div>
+              <div class="wl-add-row">
+                <input type="text" id="wlNameInput" placeholder="姓名（如：爸爸）" />
+                <input type="text" id="wlPhoneInput" placeholder="手机号（如：138-0000-1111）" />
+                <input type="text" id="wlRelationInput" placeholder="关系备注" />
+                <button id="btnAddWhitelist" class="btn-subtle" type="button">添加</button>
+              </div>
+            </div>
+            <div>
+              <div class="rules-sub">本地黑名单（命中时跳过代接，模拟拒接）</div>
+              <div class="rule-chip-list" id="blacklistChipList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnSaveSettings" class="btn-primary-dark">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双端实时联动弹窗 -->
+  <div class="modal-mask hidden" id="dualModal" role="dialog" aria-modal="true" aria-labelledby="dualModalTitle">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h3 id="dualModalTitle">双端实时拨打联调</h3>
+        <button id="btnCloseDual" class="btn-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">打开主叫窗口，点击「拨打机主」并输入任意话术。在本页查看对话、接管或挂断。两个窗口模拟同一通来电，不会拨打真实号码。</p>
+        <div class="dual-pill-box">
+          <span>配对 · <strong id="dualSessionPin">仅本机</strong></span>
+          <strong id="dualModalStatus">等待主叫端连接</strong>
+        </div>
+        <div class="form-grid">
+          <label class="full">
+            <span>本机独立主叫小窗</span>
+            <div class="input-group">
+              <input type="text" id="dualLocalUrl" readonly />
+              <button id="btnOpenCallerWin" class="btn-primary-dark sm">打开窗口</button>
+            </div>
+          </label>
+          <label class="full">
+            <span>同一 Wi-Fi 的主叫链接（仅限可信网络，建议打字）</span>
+            <div class="input-group">
+              <input type="text" id="dualLanUrl" placeholder="如需跨设备，请加 --lan 重启服务并连接 Wi-Fi" readonly />
+              <button id="btnCopyLanUrl" class="btn-subtle" disabled>复制</button>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <dialog id="importDialog" class="review-dialog">
+    <form id="importForm">
+      <h3>从通话文字生成纪要</h3>
+      <p>只使用本地规则分析。请先取得必要授权，移除无关个人信息。预览后再决定是否保存。</p>
+      <div class="review-grid"><label>来源<select id="importDevice"><option>小米</option><option>华为</option><option>iPhone</option><option>其他来源</option></select></label>
+      <label>来电号码<input type="tel" id="importPhone" required maxlength="24" placeholder="示例 010-0000-0617"></label></div>
+      <label>每行一条，未标角色的行按来电方处理<textarea id="importText" rows="6" required maxlength="16000" placeholder="来电方：想确认周五上午十点的面试。&#10;机主：请改到下周二下午三点。&#10;对方：好的，下周二下午三点，我发邮件确认。"></textarea></label>
+      <div id="importPreview" class="review-preview" aria-live="polite"></div>
+      <div class="review-actions"><button type="button" id="importExample" class="btn-subtle">填入样例</button><button type="button" id="importCancel" class="btn-subtle">取消</button><button class="btn-primary-dark" id="importSubmit">预览纪要</button></div>
+    </form>
+  </dialog>
+  <dialog id="dateDialog" class="review-dialog">
+    <form id="dateForm"><h3>确认日程</h3><p id="dateHint"></p>
+    <label>开始时间（本地时间）<input id="eventDate" type="datetime-local" required></label>
+    <label>时长（分钟）<input id="eventDuration" type="number" value="45" required min="1" max="1440"></label>
+    <div class="review-actions"><button type="button" class="btn-subtle" id="dateCancel">取消</button><button class="btn-primary-dark">确认导出</button></div></form>
+  </dialog>
+  <script src="/audio-link.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Credentials and per-device state
+.env
+.env.*
+!.env.example
+/mvp/data/
+*.pem
+*.key
+*.log
+*.mp3
+*.wav
+*.zip
+
+# Local development
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+*.tmp
+.DS_Store
+Thumbs.db
