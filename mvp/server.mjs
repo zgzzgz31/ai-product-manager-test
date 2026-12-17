@@ -2046,12 +2046,13 @@ export const server = http.createServer(async (req, res) => {
     if (pathname === '/api/network' && req.method === 'GET') {
       const ips = allowLan ? getLanIpAddresses() : [];
       const primaryIp = ips[0]?.address;
+      const port = server.address().port;
       return sendJson(res, 200, {
         ok: true,
-        port: PORT,
+        port,
         sessionPin: primaryIp ? CALLER_SESSION_PIN : '',
-        localCallerUrl: `http://localhost:${PORT}/caller`,
-        lanCallerUrl: primaryIp ? `http://${primaryIp}:${PORT}/caller?pin=${CALLER_SESSION_PIN}` : '',
+        localCallerUrl: `http://localhost:${port}/caller`,
+        lanCallerUrl: primaryIp ? `http://${primaryIp}:${port}/caller?pin=${CALLER_SESSION_PIN}` : '',
         lanAddresses: ips,
         peers: { owners: sseClients.owner.size, callers: sseClients.caller.size, bridges: sseClients.bridge.size },
       });
@@ -2331,11 +2332,12 @@ export const server = http.createServer(async (req, res) => {
 server.listen(PORT, allowLan ? '0.0.0.0' : '127.0.0.1', () => {
   if (process.env.SHIELDCALL_TEST) return;
   const lanIp = allowLan && getLanIpAddresses()[0]?.address;
+  const port = server.address().port;
   console.log(`\n===========================================================`);
   console.log(`  灵盾代接 (ShieldCall Local) MVP 演示服务已启动`);
-  console.log(`  机主端地址(仅本机): http://localhost:${PORT}`);
-  console.log(`  独立主叫端(本机):   http://localhost:${PORT}/caller`);
-  if (lanIp) console.log(`  局域网主叫端（仅限可信网络）: http://${lanIp}:${PORT}/caller?pin=${CALLER_SESSION_PIN}`);
+  console.log(`  机主端地址(仅本机): http://localhost:${port}`);
+  console.log(`  独立主叫端(本机):   http://localhost:${port}/caller`);
+  if (lanIp) console.log(`  局域网主叫端（仅限可信网络）: http://${lanIp}:${port}/caller?pin=${CALLER_SESSION_PIN}`);
   console.log(`===========================================================\n`);
 
   if (process.env.SHIELDCALL_PREWARM==='1') setTimeout(() => {

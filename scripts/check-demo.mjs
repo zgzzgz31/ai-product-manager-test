@@ -20,6 +20,8 @@ async function post(url,body){
 try{
   const network = await (await fetch(base+'/api/network')).json();
   assert.equal(server.address().address, '127.0.0.1');
+  assert.equal(network.port, server.address().port);
+  assert.equal(network.localCallerUrl, 'http://localhost:'+network.port+'/caller');
   assert.equal(network.lanCallerUrl, '');
   assert.equal(network.sessionPin, '');
   const result=await post('/api/eval/run',{forceLocalEngine:true});
