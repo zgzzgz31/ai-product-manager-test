@@ -1,21 +1,23 @@
-# Credentials and per-device state
+# Only these two projects and the repository homepage belong in this repository.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/ShieldCall/
+!/ai-voice-interviewer/
+
 .env
 .env.*
 !.env.example
-/mvp/data/
-*.pem
-*.key
-*.log
-*.mp3
-*.wav
-*.zip
-
-# Local development
+.onsite-host
 node_modules/
-.venv/
 __pycache__/
 *.pyc
-dist/
+*.log
+*.pem
+*.key
+*.pfx
+*.zip
 *.tmp
 .DS_Store
 Thumbs.db

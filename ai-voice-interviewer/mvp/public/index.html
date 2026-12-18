@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智面官（MindHire Voice）— AI 语音面试官 MVP</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ==================== STANDALONE PURE CANDIDATE INVITE VIEW (?invite=xxx) ==================== -->
+  <div id="candidateStandaloneApp" class="standalone-shell hidden">
+    <div class="standalone-card">
+      <div class="standalone-topbar">
+        <div class="room-identity">
+          <span class="live-dot" id="scLiveDot"></span>
+          <div>
+            <div class="room-title" id="scRoomTitle">初轮语音面试</div>
+            <div class="room-sub">
+              <span id="scRoomSub">在线语音直连（免装 App）</span>
+              <span>·</span>
+              <span id="scTimer">00:00</span>
+            </div>
+          </div>
+        </div>
+        <div class="room-controls-top">
+          <button id="scBtnAutoListen" class="btn btn-outline btn-sm active-toggle">🔄 自动听我讲：开</button>
+          <button id="scBtnVideo" class="btn btn-outline btn-sm" disabled>📷 本地预览：关</button>
+          <button id="scBtnTts" class="btn btn-outline btn-sm active-toggle">🔊 语音：开</button>
+        </div>
+      </div>
+
+      <section id="scConsentPanel" class="consent-panel hidden" aria-labelledby="consentHeading">
+        <h3 id="consentHeading">接听前，请确认你愿意参加 AI 初面</h3>
+        <p><span id="scVoicePrivacy">语音会由浏览器或其语音服务转成文字。</span>系统可能调用外部模型处理简历和回答，保存文字记录及初面报告供招聘团队复核。本应用不保存原始录音，视频仅在本机预览。</p>
+        <label><input type="checkbox" id="scConsent" autocomplete="off" /> 我同意转写、保存文字记录并用于本次招聘评估</label>
+        <p id="scWarmNotice" class="hidden">勾选后，语音服务会用姓名预先合成问候语。接听后才开始面试。</p>
+        <div class="choice-row">
+          <button type="button" class="btn btn-outline btn-sm" data-stop="declined">不同意，退出</button>
+          <button type="button" class="btn btn-outline btn-sm" data-stop="reschedule">申请改约</button>
+          <button type="button" class="btn btn-outline btn-sm" data-stop="handoff">申请人工沟通</button>
+        </div>
+      </section>
+      <div class="voice-stage" id="scVoiceStage">
+        <div class="orb-wrap">
+          <div class="voice-orb idle" id="scOrb">
+            <div class="orb-ring r1"></div>
+            <div class="orb-ring r2"></div>
+            <div class="orb-core human-core">
+              <span class="interviewer-initials" id="scOrbInitials">林溪</span>
+              <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="orb-status">
+            <div class="orb-state-title" id="scStateTitle">正在加载面试邀请...</div>
+            <div class="orb-state-sub" id="scStateSub">请稍候</div>
+            <div class="eot-meter hidden" id="scEotMeter">
+              <div class="eot-label">
+                <span id="scEotLabel">说完停顿片刻自动发送</span>
+                <span id="scEotSec">1.9s</span>
+              </div>
+              <div class="eot-track"><div class="eot-fill" id="scEotFill"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-actions">
+          <button id="scBtnMicCheck" class="btn btn-outline-dark btn-sm hidden">🎤 试麦 3 秒</button>
+          <button id="scBtnAccept" class="btn btn-cta hidden" disabled>📞 接听语音面试</button>
+          <button type="button" id="scBtnReplay" class="btn btn-outline-dark btn-sm hidden">↻ 重听本题</button>
+          <button id="scBtnBargeIn" class="btn btn-warn hidden">⚡ 插话补充</button>
+        </div>
+        <div class="video-pip hidden" id="scVideoPip">
+          <video id="scLocalVideo" autoplay playsinline muted></video>
+          <div class="video-fallback hidden" id="scVideoFallback">
+            <div class="avatar-circle">我</div>
+            <div class="video-fallback-text">未获取摄像头权限或设备不可用</div>
+          </div>
+          <div class="video-badge">仅本机预览</div>
+        </div>
+      </div>
+
+      <div class="transcript-box standalone-transcript hidden" id="scTranscriptBox">
+        <div class="empty-transcript">接听后会在这里显示对话文字。</div>
+      </div>
+
+      <div class="interim-bar hidden" id="scInterimBar">
+        <span class="interim-tag">🎙️ 正在听你说</span>
+        <div class="mic-level-track"><div class="mic-level-fill" id="scMicFill"></div></div>
+        <span id="scInterimText" style="flex:1;">请自然说话...</span>
+        <button type="button" id="scBtnFlush" class="btn btn-success btn-sm">✓ 说完发送</button>
+      </div>
+      <div class="asr-warn-bar hidden" id="scAsrWarn" role="status"></div>
+
+      <div class="input-dock hidden" id="scInputDock">
+        <div class="composer-row">
+          <button id="scBtnMic" class="btn btn-mic" disabled>🎙️ 点击说话</button>
+          <input id="scInputText" type="text" placeholder="不方便开麦时也可直接打字回复，回车发送..." disabled />
+          <button id="scBtnSend" class="btn btn-primary" disabled>发送</button>
+        </div>
+        <div class="room-footer-bar">
+          <button type="button" class="btn btn-ghost btn-sm" data-stop="declined">撤回同意并清除本次回答</button>
+          <button id="scBtnFinish" class="btn btn-outline btn-sm" disabled>结束本次通话</button>
+        </div>
+      </div>
+
+      <div id="scCompleteCard" class="standalone-complete hidden">
+        <div class="complete-icon">✅</div>
+        <h3 id="scCompleteTitle">本次初轮语音沟通已结束</h3>
+        <p id="scCompleteMsg" class="muted" style="font-size:14px;max-width:460px;margin:8px auto 0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HR WORKSPACE SHELL ==================== -->
+  <div class="app-shell" id="hrWorkspaceApp">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="bar b1"></span>
+          <span class="bar b2"></span>
+          <span class="bar b3"></span>
+        </div>
+        <div>
+          <div class="brand-title">智面官 <span>MindHire Voice</span></div>
+          <div class="brand-sub">HR 初轮语音面试工作台 · 独立候选人免登链接 + 批量决策看板</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="setup" role="tab" aria-selected="true">
+          <span class="step-num">1</span> HR 建岗与双层大纲
+        </button>
+        <button class="nav-tab" data-tab="room" role="tab" aria-selected="false">
+          <span class="step-num">2</span> HR 演练与实时透视
+        </button>
+        <button class="nav-tab" data-tab="report" role="tab" aria-selected="false">
+          <span class="step-num">3</span> 批量初筛与证据链面评
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnOpenSettings" class="engine-pill external" title="配置大模型、音色及前台身份披露模式">
+          <span class="dot" id="engineDot"></span>
+          <span id="engineStatusLabel">DeepSeek (deepseek-flash)</span>
+          <span class="pill-gear" id="modeStatusShort">自然·坦诚 · ⚙</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="onsiteStatus" class="onsite-status hidden" role="status" aria-live="polite"></div>
+    <main class="main-content">
+      <!-- ==================== VIEW 1: HR SETUP, BASE MUST-ASK + PDF UPLOAD ==================== -->
+      <section id="view-setup" class="view active">
+        <div class="setup-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>① 岗位通用必查包 &amp; 上传候选人 PDF 简历</h2>
+                <p class="muted">先定岗位通用必查底线，再拖入 PDF 简历，由 AI 融合梳理出千人千面问题大纲</p>
+              </div>
+              <span class="badge badge-indigo">支持 PDF / TXT 简历</span>
+            </div>
+
+            <div class="pdf-dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="上传 PDF 简历">
+              <input type="file" id="inputPdfFile" accept=".pdf,.txt,.md,application/pdf" class="hidden" />
+              <div class="dropzone-icon">📄</div>
+              <div class="dropzone-main">
+                <strong>点击或拖拽上传候选人 PDF 简历</strong>
+                <span class="muted">自动解析中英文 PDF → DeepSeek Flash 实时生成画像与专属追问大纲</span>
+              </div>
+              <button type="button" id="btnTriggerPdf" class="btn btn-primary btn-sm">选择 PDF</button>
+            </div>
+            <div id="pdfStatusBanner" class="pdf-status hidden"></div>
+
+            <div class="base-pack-box">
+              <div class="agenda-header-row" style="margin-bottom:8px;">
+                <span class="card-kicker" style="margin-bottom:0;">📌 招聘场景 &amp; 岗位通用基础必查包</span>
+                <div class="jd-switch-pills" id="jdPresetBar"></div>
+              </div>
+              <div id="basePackList" class="base-pack-list"></div>
+            </div>
+
+            <div class="preset-section-label">或快速切换预置 AI 产品经理样例简历对比：</div>
+            <div class="preset-strip" id="candidatePresetList"></div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="inputCandidateName">候选人姓名（上传 PDF 自动识别）</label>
+                <input id="inputCandidateName" type="text" placeholder="自动识别或手动填写" />
+              </div>
+              <div class="field">
+                <label>画像与大纲</label>
+                <div class="inline-btns">
+                  <button id="btnGeneratePlan" class="btn btn-primary">AI 重新梳理大纲</button>
+                  <button id="btnClearResume" class="btn btn-ghost">清空重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputResume">简历解析文本（可直接微调）</label>
+              <textarea id="inputResume" rows="6" placeholder="上传 PDF 简历后自动填充，也可直接粘贴文本..."></textarea>
+            </div>
+
+            <details class="collapsible-box">
+              <summary>展开查看 / 编辑岗位 JD 与公司真实沟通口径（用于面中反问解答）</summary>
+              <div class="collapsible-body">
+                <div class="field">
+                  <label for="inputJd">岗位 JD 与初筛红线</label>
+                  <textarea id="inputJd" rows="5"></textarea>
+                </div>
+                <div class="field">
+                  <label>公司授权口径（零幻觉边界：超出范围将记录并留待二面 HRBP 对齐）</label>
+                  <div id="faqPreviewList" class="faq-list"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel plan-panel">
+            <div class="panel-header">
+              <div>
+                <h2>② 候选人深度画像 &amp; 双层面试问题大纲</h2>
+                <p class="muted">个性深挖（基于简历） + 通用必查（基于岗位）融合，绝非死念题库</p>
+              </div>
+              <span class="badge badge-emerald" id="planEngineBadge">解析就绪</span>
+            </div>
+
+            <div id="planLoading" class="loading-bar hidden">DeepSeek Flash 正在深度阅读简历并自主梳理本场问题大纲...</div>
+
+            <div id="planContent" class="plan-content">
+              <div class="plan-card highlight-card">
+                <div class="card-kicker">AI 候选人深度画像（Candidate Persona）</div>
+                <div class="persona-title" id="planPersona">-</div>
+                <div class="persona-exp" id="planExperience">-</div>
+                <div class="tag-cloud" id="planTags"></div>
+                <div class="tone-desc" id="planPersonality">-</div>
+                <div class="tone-desc strategy-line" id="planTone">-</div>
+              </div>
+
+              <div class="dual-mini-grid">
+                <div class="plan-card">
+                  <div class="card-kicker">核心优势亮点</div>
+                  <ul class="bullet-list" id="planStrengths"></ul>
+                </div>
+                <div class="plan-card risk-card">
+                  <div class="card-kicker">简历疑点 / 水分雷达</div>
+                  <ul class="bullet-list" id="planRisks"></ul>
+                </div>
+              </div>
+
+              <div class="plan-card">
+                <div class="agenda-header-row">
+                  <div class="card-kicker" style="margin-bottom:0;">AI 自主梳理的双层「本场面试问题大纲」（支持 HR 增删）</div>
+                  <span class="badge badge-indigo" id="agendaCountBadge">0 个议题</span>
+                </div>
+                <div class="agenda-list" id="planAgendaList"></div>
+                <div class="add-agenda-row">
+                  <input id="inputAddAgenda" type="text" placeholder="HR 可追加本场必问问题（如：确认能否接受每周出差 1 天）..." />
+                  <button type="button" id="btnAddAgenda" class="btn btn-outline btn-sm">＋ 追加议题</button>
+                </div>
+              </div>
+
+              <div class="plan-card">
+                <div class="card-kicker">内部演练开场预览 · 独立邀请会明确告知 AI 身份和转写用途</div>
+                <div class="opening-preview" id="planOpening">-</div>
+              </div>
+
+              <div class="launch-bar dual-launch">
+                <div class="launch-meta">
+                  <strong>发送给候选人（推荐真实流程）或 HR 内部带透视演练</strong>
+                  <span class="muted">接听前确认转写授权，正常道别后自动回传报告。内部演练为独立会话。</span>
+                </div>
+                <div class="launch-actions">
+                  <button id="btnCreateInvite" class="btn btn-cta">📩 生成候选人专属语音邀请链接</button>
+                  <button id="btnLaunchInterview" class="btn btn-outline-dark">🎙️ HR 演练间（带实时透视）</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: HR DEMO / LIVE X-RAY VOICE ROOM ==================== -->
+      <section id="view-room" class="view">
+        <div class="room-grid" id="roomGrid">
+          <div class="panel room-main">
+            <div class="room-topbar">
+              <div class="room-identity">
+                <span class="live-dot" id="callLiveDot"></span>
+                <div>
+                  <div class="room-title">
+                    初轮语音面试 · <span id="roomCandidateName">候选人</span> &amp; <span id="roomInterviewerName">林溪</span>
+                  </div>
+                  <div class="room-sub">
+                    <span>在线语音直连（免装 App）</span>
+                    <span>·</span>
+                    <span id="callTimer">00:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="room-controls-top">
+                <button id="btnToggleAutoListen" class="btn btn-outline btn-sm active-toggle">🔄 对方说完自动听我讲：开</button>
+                <button id="btnToggleVideo" class="btn btn-outline btn-sm">📷 本地预览：关</button>
+                <button id="btnToggleTts" class="btn btn-outline btn-sm active-toggle">🔊 语音：开</button>
+                <button id="btnToggleXray" class="btn btn-outline btn-sm active-toggle">👁️ HR 笔记透视</button>
+              </div>
+            </div>
+
+            <div class="voice-stage" id="voiceStage">
+              <div class="orb-wrap">
+                <div class="voice-orb idle" id="voiceOrb">
+                  <div class="orb-ring r1"></div>
+                  <div class="orb-ring r2"></div>
+                  <div class="orb-core human-core">
+                    <span class="interviewer-initials" id="orbInitials">林溪</span>
+                    <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div class="orb-status">
+                  <div class="orb-state-title" id="orbStateTitle">面试官林溪已在语音房间等候</div>
+                  <div class="orb-state-sub" id="orbStateSub">点击右侧“接听语音面试”即可开始一对一交流</div>
+                  <div class="eot-meter hidden" id="eotMeter">
+                    <div class="eot-label">
+                      <span id="eotLabelText">说完停顿片刻自动发送</span>
+                      <span id="eotSeconds">1.9s</span>
+                    </div>
+                    <div class="eot-track"><div class="eot-fill" id="eotFill"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-actions">
+                <button id="btnMicCheck" class="btn btn-outline-dark btn-sm">🎤 试麦 3 秒</button>
+                <button id="btnAcceptCall" class="btn btn-cta">同意转写并开始演练</button>
+                <button id="btnBargeIn" class="btn btn-warn hidden">⚡ 插话补充</button>
+              </div>
+
+              <div class="video-pip hidden" id="videoPip">
+                <video id="localVideo" autoplay playsinline muted></video>
+                <div class="video-fallback hidden" id="videoFallback">
+                  <div class="avatar-circle">我</div>
+                  <div class="video-fallback-text">未获取摄像头权限或设备不可用</div>
+                </div>
+                <div class="video-badge">仅本机预览</div>
+              </div>
+            </div>
+
+            <div class="transcript-box" id="transcriptBox">
+              <div class="empty-transcript">接听语音后，实时通话字幕将同步显示在这里。</div>
+            </div>
+
+            <div class="interim-bar hidden" id="interimBar">
+              <span class="interim-tag">🎙️ 正在听你说</span>
+              <div class="mic-level-track" title="实时麦克风音量"><div class="mic-level-fill" id="micLevelFill"></div></div>
+              <span id="interimText" style="flex:1;">请自然说话，说完停顿片刻或点“说完发送”...</span>
+              <button type="button" id="btnFlushSpeech" class="btn btn-success btn-sm">✓ 说完发送</button>
+            </div>
+            <div class="asr-warn-bar hidden" id="asrWarnBar"></div>
+
+            <div class="input-dock">
+              <div class="demo-chips-wrap" id="demoChipsWrap">
+                <div class="demo-chips-label">【演示快捷测试台词 · 仅内部演练辅助，真实候选人独立链接页无此栏】：</div>
+                <div class="demo-chips" id="demoChips"></div>
+              </div>
+
+              <div class="composer-row">
+                <button id="btnMicToggle" class="btn btn-mic" disabled>🎙️ 点击说话</button>
+                <input id="inputManualReply" type="text" placeholder="麦克风不便时可直接打字回复，回车发送..." disabled />
+                <button id="btnSendManual" class="btn btn-primary" disabled>发送</button>
+              </div>
+
+              <div class="room-footer-bar">
+                <div class="footer-hint" id="speechSupportHint">
+                  通话提示：推荐使用 Microsoft Edge 浏览器；说话时实时显示音量条，对方说话自动闭麦防回声。
+                </div>
+                <div class="footer-actions">
+                  <button id="btnResetCall" class="btn btn-ghost btn-sm">重开本场</button>
+                  <button id="btnFinishInterview" class="btn btn-success" disabled>结束通话并生成 HR 面评 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel room-xray" id="roomXray">
+            <div class="panel-header compact">
+              <div>
+                <h3>🧠 后台透视（仅 HR / 演示可见）</h3>
+                <p class="muted">发给候选人的独立链接不会展示此面板</p>
+              </div>
+              <span class="badge badge-indigo" id="xrayEngineTag">deepseek-flash</span>
+            </div>
+
+            <div class="stealth-status-bar">
+              <span id="xrayModeText">🎙️ 模式：<strong>自然无缝·追问坦诚（林溪）</strong></span>
+              <span id="xrayTtsTag" class="badge badge-emerald" style="margin-left:6px;">Edge 神经语音 · 晓晓</span>
+              <span id="xrayRateTag" class="badge badge-indigo" style="margin-left:6px;">语速 +4%</span>
+            </div>
+
+            <div class="xray-block style-sense-block">
+              <div class="agenda-header-row" style="margin-bottom:5px;">
+                <div class="card-kicker" style="margin-bottom:0;">🎭 面中实时个性感知 &amp; 提问变招</div>
+                <span class="badge badge-amber" id="liveStyleBadge">待对话观察</span>
+              </div>
+              <div id="liveStyleBody" class="style-sense-body">
+                对话开始后，AI 会根据候选人的真实语速、回答长度、严谨度与防备心实时识别个性，并动态调整提问方式。
+              </div>
+            </div>
+
+            <div class="xray-block">
+              <div class="card-kicker">👂 刚才听懂了什么 &amp; 本轮应对策略</div>
+              <div class="trace-box" id="traceBox">
+                <div class="trace-empty">接听并说话后，此处实时展示 AI 听懂了你的哪句话、以及为何原地追问或切题。</div>
+              </div>
+            </div>
+
+            <div class="xray-block">
+              <div class="agenda-header-row" style="margin-bottom:8px;">
+                <div class="card-kicker" style="margin-bottom:0;">📋 双层面试大纲 &amp; 实时回答记录</div>
+                <span class="badge badge-emerald" id="xrayProgressBadge">0/0 已完成</span>
+              </div>
+              <div class="live-agenda-list" id="liveAgendaList"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: HR BATCH COMPARISON BOARD + EVIDENCE REPORT ==================== -->
+      <section id="view-report" class="view">
+        <div class="panel batch-board-panel">
+          <div class="panel-header compact">
+            <div>
+              <h2>📊 HR 批量初筛横向对比看板（<span id="batchRoleTitle">AI 产品经理</span>）</h2>
+              <p class="muted">解决“每天面大量候选人”痛点：一屏横向比对分数、个性、薪资与到岗红线，点击任意行展开完整证据链</p>
+            </div>
+            <div class="batch-toolbar">
+              <button id="btnRefreshHistory" class="btn btn-outline btn-sm">🔄 刷新最新回传</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip" id="batchKpiStrip"></div>
+
+          <details class="collapsible-box invites-tracker-box" id="invitesTrackerDetails" open>
+            <summary>
+              📩 候选人邀请与跟进请求
+              <span class="badge badge-indigo" id="invitesCountBadge" style="margin-left:6px;">0 条</span>
+            </summary>
+            <div class="collapsible-body">
+              <div id="invitesTrackerBody" class="invites-tracker-list">
+                <div class="muted">尚未发送候选人独立邀请链接；在 Tab 1 点击“生成候选人专属语音邀请链接”后此处实时追踪接入状态。</div>
+              </div>
+              <div class="pager" id="invitesPager"></div>
+            </div>
+          </details>
+
+          <div class="filter-bar">
+            <div class="filter-pills" id="batchFilterPills">
+              <button class="filter-pill active" data-filter="all">全部候选人</button>
+              <button class="filter-pill" data-filter="pending">待 HR 复核</button>
+              <button class="filter-pill" data-filter="recommend">推荐进入二面</button>
+              <button class="filter-pill" data-filter="approved">已确认推进二面</button>
+            </div>
+            <div class="sort-wrap">
+              <label for="selectBatchSort" class="muted" style="margin:0;">排序：</label>
+              <select id="selectBatchSort" class="select-input select-sm">
+                <option value="score_desc">综合匹配分（高 → 低）</option>
+                <option value="newest">面试时间（最新优先）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="batch-table">
+              <thead>
+                <tr>
+                  <th>候选人</th>
+                  <th>接入方式</th>
+                  <th>综合分</th>
+                  <th>面中个性感知</th>
+                  <th>期望薪资</th>
+                  <th>预计到岗</th>
+                  <th>AI 筛选建议</th>
+                  <th>HR 人工复核</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="reportPager"></div>
+        </div>
+
+        <div class="panel report-main" id="reportMain" style="margin-top:18px;">
+          <div class="empty-report" id="emptyReport">
+            点击上方批量初筛表格中的任意候选人，即可在此查看逐题回答记录、原话时间戳证据链与二面核查清单。
+          </div>
+          <div id="reportBody" class="hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Invite Link Card Modal -->
+  <div class="modal-backdrop hidden" id="inviteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>📩 已生成候选人专属语音面试邀请</h3>
+          <p class="muted" id="inviteScope"></p>
+        </div>
+        <button id="btnCloseInviteModal" class="btn-icon" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="inviteScan" class="invite-scan hidden">
+          <img id="inviteQr" alt="本次初面专属二维码" width="210" height="210" />
+          <div>
+            <strong>扫码接听语音初面</strong>
+            <p>用系统浏览器打开，先试麦，再确认接听。</p>
+            <p id="inviteLifetime"></p>
+            <small>一人一码。请勿将二维码或链接公开转发。</small>
+          </div>
+        </div>
+        <div class="invite-preview-card">
+          <div class="invite-card-badge">邀请说明与访问范围</div>
+          <div class="invite-card-text" id="inviteCardText">-</div>
+          <div class="invite-url-box">
+            <input id="inviteUrlInput" type="text" readonly />
+            <button type="button" id="btnCopyInviteUrl" class="btn btn-outline btn-sm">复制链接</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCopyInviteMsg" class="btn btn-ghost">复制完整邀约话术</button>
+        <a id="btnOpenInviteTab" href="#" target="_blank" rel="noopener" class="btn btn-cta">在新标签页以候选人视角打开 →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engine, Voice & Disclosure Mode Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>引擎、音色与前台身份模式配置</h3>
+          <p class="muted">身份设置用于内部演练。候选人邀请始终说明 AI 身份和转写用途。</p>
+        </div>
+        <button id="btnCloseSettings" class="btn-icon" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="card-kicker">前台身份披露模式（兼顾自然体验与法规伦理）</div>
+        <div class="mode-radio-group" style="margin-bottom:14px;">
+          <label class="mode-option">
+            <input type="radio" name="disclosureMode" value="natural_honest" id="discNaturalHonest" />
+            <div>
+              <strong>自然无缝 · 追问坦诚模式（演练）</strong>
+              <div class="muted">日常对话不贴“AI/机器人”生硬标签，保持资深初面官自然语感；若候选人直接询问“你是不是 AI？”，坦诚礼貌告知 AI 助理身份，绝不欺骗</div>
+            </div>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="disclosureMode" value="compliant" id="discCompliant" checked />
+            <div>
+              <strong>开场显性告知（默认）</strong>
+              <div class="muted">接听前确认转写授权，开场说明 AI 招聘助理身份和评估用途</div>
+            </div>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="disclosureMode" value="stealth" id="discStealth" />
+            <div>
+              <strong>内部盲测纯隐身模式（仅限体验上限盲测）</strong>
+              <div class="muted">仅用于内部演练，无法生成候选人邀请</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="card-kicker">大模型对话大脑</div>
+        <div class="mode-radio-group">
+          <label class="mode-option">
+            <input type="radio" name="engineMode" value="server_default" id="modeServerDefault" checked />
+            <div>
+              <strong>服务端默认真大模型（推荐 · 已接通）</strong>
+              <div class="muted" id="serverDefaultDesc">DeepSeek · deepseek-flash（密钥安全存于服务端 .env）</div>
+            </div>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="engineMode" value="custom" id="modeCustom" />
+            <div>
+              <strong>自定义其他 OpenAI 兼容 API</strong>
+              <div class="muted">手动填写其他厂商 Base URL / Key / 模型</div>
+            </div>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="engineMode" value="local" id="modeLocal" />
+            <div>
+              <strong>离线本地引擎（断网演示备用）</strong>
+              <div class="muted">使用本地规则对话，未自动评分。网页语音服务可能需要联网。</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="customApiFields" class="custom-api-fields hidden">
+          <div class="quick-provider-row">
+            <span class="muted">快速填预设：</span>
+            <button type="button" class="chip-mini" data-url="https://api.deepseek.com/v1" data-model="deepseek-flash">DeepSeek Flash</button>
+            <button type="button" class="chip-mini" data-url="https://api.deepseek.com/v1" data-model="deepseek-v4-pro">DeepSeek Pro</button>
+            <button type="button" class="chip-mini" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
+            <button type="button" class="chip-mini" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+          </div>
+          <div class="field"><label for="cfgBaseUrl">API Base URL</label><input id="cfgBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" /></div>
+          <div class="field"><label for="cfgApiKey">API Key</label><input id="cfgApiKey" type="password" placeholder="sk-..." /></div>
+          <div class="field"><label for="cfgModel">模型名称</label><input id="cfgModel" type="text" placeholder="deepseek-flash" /></div>
+        </div>
+
+        <div class="tts-settings-box">
+          <div class="card-kicker" id="ttsEngineLabel">初面官语音 · Edge Neural TTS</div>
+          <div class="form-row-2" style="margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="cfgTtsVoice">初面官音色</label>
+              <select id="cfgTtsVoice" class="select-input">
+                <optgroup label="Edge Neural TTS">
+                  <option value="zh-CN-XiaoxiaoNeural">晓晓 · 温暖自然女声</option>
+                  <option value="zh-CN-XiaoyiNeural">晓伊 · 轻快亲和女声</option>
+                  <option value="zh-CN-YunxiNeural">云希 · 沉稳专业男声</option>
+                  <option value="zh-CN-YunjianNeural">云健 · 干练成熟男声</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="cfgTtsRate">说话语速</label>
+              <select id="cfgTtsRate" class="select-input">
+                <option value="+0%">标准舒缓（+0%）</option>
+                <option value="+4%" selected>自然通话感（+4% 推荐）</option>
+                <option value="+10%">干练偏快（+10%）</option>
+              </select>
+            </div>
+          </div>
+          <div class="voice-preview">
+            <button type="button" id="btnPreviewVoice" class="btn btn-primary btn-sm" aria-pressed="false">▶ 试听音色</button>
+            <span id="voicePreviewStatus" role="status">选择音色和语速后即可试听</span>
+          </div>
+          <p class="muted">试听使用预制样音，面试时实时合成。保存后只影响新邀请。</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnResetSettings" class="btn btn-ghost">恢复默认配置</button>
+        <button id="btnSaveSettings" class="btn btn-primary">保存并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

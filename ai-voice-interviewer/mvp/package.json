@@ -1,0 +1,27 @@
+{
+  "name": "mindhire-voice-mvp",
+  "version": "2.5.0",
+  "description": "智面官（MindHire Voice）— HR 初轮 AI 语音面试官轻量化 MVP",
+  "main": "server.mjs",
+  "type": "module",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs --open",
+    "test": "node --test tests/mvp.test.mjs"
+  },
+  "keywords": [
+    "ai-interviewer",
+    "voice-interview",
+    "hr-tech",
+    "deepseek",
+    "edge-tts"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "unpdf": "^3.1.0"
+  }
+}

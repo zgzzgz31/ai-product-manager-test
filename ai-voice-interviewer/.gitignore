@@ -1,0 +1,14 @@
+mvp/.env
+mvp/.onsite-host
+mvp/data/
+mvp/node_modules/
+mvp/__pycache__/
+mvp/onsite-data/
+mvp/.asr/
+deploy/onsite/02-配置现场免密.txt
+deploy/onsite/01-启用HTTPS.txt
+docs/05_*.md
+docs/06_*.md
+*.pyc
+tmp/
+output/

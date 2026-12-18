@@ -1,0 +1,622 @@
+[
+  {
+    "id": "iv_demo_sample_01",
+    "createdAt": "2026-04-12T06:20:00.000Z",
+    "candidateName": "林哲",
+    "targetRole": "AI 产品经理",
+    "sourceChannel": "候选人独立免登链接",
+    "personaType": "技术转型务实型 AI PM（数据与成本敏感）",
+    "personalitySummary": {
+      "label": "务实数据派",
+      "cues": "主动给出基线与对比指标，沟通节奏直接干练，有明确技术协作视角",
+      "adaptedStrategy": "减少冗余寒暄，语速微调至 +7%，直接围绕个人职责分工与业务权衡展开"
+    },
+    "expectedSalary": "32K",
+    "expectedAvailability": "随时可以到岗",
+    "isIncomplete": false,
+    "overallScore": 87,
+    "recommendation": "强烈推荐进入业务二面",
+    "recLevel": "strong",
+    "summary30s": "林哲（4年技术转型 AI PM）经历扎实、表达结构清晰。云杉客服 RAG 项目一次性解决率从 48% 提至 65%（相对提升 35%），亲自牵头 600 条工单评测集与混合召回改版，并通过路由分流压降 60% 推理成本；已离职随时到岗，期望 32K 契合预算，强烈建议推进二面。",
+    "agendaNotes": [
+      {
+        "id": "q1",
+        "tier": "personalized",
+        "category": "简历了解",
+        "topic": "了解云杉客服 RAG 35% 提升里的本人分工与评测闭环",
+        "status": "done",
+        "recordedAnswer": "从 48% 提到 65%，个人牵头拉 600 条真实工单建评测集，推算法改 BM25+向量混合召回。"
+      },
+      {
+        "id": "q_base_1",
+        "tier": "base",
+        "category": "基础能力",
+        "topic": "AI 产品日常实操体感（遇到效果不准怎么配合优化）",
+        "status": "done",
+        "recordedAnswer": "通过按条款切分+强制引用原文治幻觉，按问题复杂度做大小模型路由降本近 60%。"
+      },
+      {
+        "id": "q_base_2",
+        "tier": "base",
+        "category": "确认意向",
+        "topic": "求职动机、期望薪资与可到岗时间",
+        "status": "skipped_answered",
+        "recordedAnswer": "已离职随时可以到岗，期望薪资 32K 左右，看重核心 AI 应用业务闭环。"
+      },
+      {
+        "id": "q_base_3",
+        "tier": "base",
+        "category": "核对信息",
+        "topic": "工作地点与混合办公意愿确认",
+        "status": "done",
+        "recordedAnswer": "北京上海都可以接受，非常认可周三居家混合办公节奏。"
+      }
+    ],
+    "redlineChecks": [
+      {
+        "item": "核心项目真实分工与数据口径",
+        "status": "pass",
+        "detail": "清晰还原 48%→65% 基线与个人 600 条工单评测集职责，可信度高。",
+        "evidenceRef": {
+          "quote": "把一次性解决率从 48% 提到了 65%，我个人拉了 600 条真实工单建评测集，还推算法改成 BM25 加向量混合召回",
+          "turnIndex": 2,
+          "timestamp": "00:52",
+          "verified": true
+        }
+      },
+      {
+        "item": "期望薪资与到岗红线（预算 25K–40K）",
+        "status": "pass",
+        "detail": "期望 32K 位于预算中位，已离职随时可以到岗。",
+        "evidenceRef": {
+          "quote": "对了，我刚离职随时可以到岗，期望薪资 32K 左右",
+          "turnIndex": 2,
+          "timestamp": "00:52",
+          "verified": true
+        }
+      },
+      {
+        "item": "工作地点与办公节奏",
+        "status": "pass",
+        "detail": "北京和上海均可接受，认可周三居家办公节奏。",
+        "evidenceRef": {
+          "quote": "北京和上海我都可以，周三居家这个节奏我也挺喜欢的",
+          "turnIndex": 4,
+          "timestamp": "02:38",
+          "verified": true
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "核心经历真实度与深度",
+        "score": 89,
+        "assessed": true,
+        "comment": "能自然讲清项目指标前后基线、个人动作与研发配合分工，无空话包装感。",
+        "evidence": {
+          "quote": "把一次性解决率从 48% 提到了 65%，我个人拉了 600 条真实工单建评测集，还推算法改成 BM25 加向量混合召回",
+          "turnIndex": 2,
+          "timestamp": "00:52",
+          "verified": true
+        }
+      },
+      {
+        "name": "岗位专业基础与实战体感",
+        "score": 88,
+        "assessed": true,
+        "comment": "面对幻觉与推理成本权衡思路务实，先条款切分加原文引用，再大小模型分流。",
+        "evidence": {
+          "quote": "把文档按条款切分并要求引用原文，简单查单走便宜小模型、复杂问题才路由旗舰模型，单通成本压了快 60%",
+          "turnIndex": 3,
+          "timestamp": "01:46",
+          "verified": true
+        }
+      },
+      {
+        "name": "逻辑表达与临场沟通",
+        "score": 85,
+        "assessed": true,
+        "comment": "回答先给结论再补动作与数字，互动主动，会针对团队规模理性反问。",
+        "evidence": {
+          "quote": "北京和上海我都可以，周三居家这个节奏我也挺喜欢的。顺便问下咱们 AI 产品团队现在大概多少人呀？",
+          "turnIndex": 4,
+          "timestamp": "02:38",
+          "verified": true
+        }
+      },
+      {
+        "name": "求职动机与岗位匹配度",
+        "score": 85,
+        "assessed": true,
+        "comment": "明确聚焦企业级 AI 应用业务闭环，与岗位职责高度匹配。",
+        "evidence": {
+          "quote": "看机会主要还是想做能真正落地到企业业务里的 AI 产品，不想只做概念 Demo",
+          "turnIndex": 3,
+          "timestamp": "01:46",
+          "verified": true
+        }
+      },
+      {
+        "name": "薪资/到岗等硬性条件对齐",
+        "score": 88,
+        "assessed": true,
+        "comment": "期望 32K 在带宽内、随时到岗、北京/上海均接受。",
+        "evidence": {
+          "quote": "对了，我刚离职随时可以到岗，期望薪资 32K 左右",
+          "turnIndex": 2,
+          "timestamp": "00:52",
+          "verified": true
+        }
+      }
+    ],
+    "secondRoundChecklist": [
+      "请林哲展开讲解 600 条客服工单评测集的 Badcase 分类标准与持续迭代机制。",
+      "围绕“模型路由误判导致体验回退”场景，探讨降级兜底与监控指标设计。",
+      "深挖从后端转型 AI 产品后，在跨业务部门需求取舍中的真实推进案例。"
+    ],
+    "securityAlerts": [],
+    "hrReview": {
+      "decision": "approved",
+      "note": "背景与薪资预期非常吻合，已约业务负责人周四二面。",
+      "updatedAt": "2026-04-12T06:35:00.000Z"
+    },
+    "engineUsed": "DeepSeek (deepseek-flash)",
+    "transcriptCount": 9,
+    "transcript": [
+      {
+        "role": "ai",
+        "turnIndex": 1,
+        "timestamp": "00:00",
+        "text": "喂你好，林哲对吧？我是负责这次初面的林溪，听我这边声音还清楚吧？咱们大概聊十来分钟，我会留个录音笔记方便同步业务负责人，你看方便吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 1,
+        "timestamp": "00:12",
+        "text": "喂你好林溪，听得挺清楚的，录音做纪要没问题，咱们直接开始吧。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 2,
+        "timestamp": "00:15",
+        "text": "好嘞太爽快了！看你简历里云杉那个企业级客服 RAG 一次性解决率提了 35%，挺亮眼的，能先简单聊聊你在里面主要负责哪一块吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 2,
+        "timestamp": "00:52",
+        "text": "云杉那个客服 RAG 是我主导推进的，把一次性解决率从 48% 提到了 65%，我个人拉了 600 条真实工单建评测集，还推算法改成 BM25 加向量混合召回。对了，我刚离职随时可以到岗，期望薪资 32K 左右。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 3,
+        "timestamp": "00:56",
+        "text": "记下了，随时到岗、期望 32K 我也帮你顺手标好了。平时做这类 AI 功能，如果发现模型回答不够准或者调用成本偏高，你一般会怎么配合研发去调呀？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 3,
+        "timestamp": "01:46",
+        "text": "最痛的坑是客户问退款违约金时混用旧合同条款。我没盲目微调，而是把文档按条款切分并要求引用原文，简单查单走便宜小模型、复杂问题才路由旗舰模型，单通成本压了快 60%。看机会主要还是想做能真正落地到企业业务里的 AI 产品，不想只做概念 Demo。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 4,
+        "timestamp": "01:50",
+        "text": "思路特别接地气，先切片引用再分流控成本很实用！最后顺手核对下地点：咱们在北京和上海都有机会、周三可以居家办公，你对城市和这个节奏接受度怎么样？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 4,
+        "timestamp": "02:38",
+        "text": "北京和上海我都可以，周三居家这个节奏我也挺喜欢的。顺便问下咱们 AI 产品团队现在大概多少人呀？"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 5,
+        "timestamp": "02:42",
+        "text": "咱们 AI 产品现在有 8 位同学，配套 20 多个算法和全栈研发，日常混用主流模型也有自建评测平台。今天核心要了解的都记全了，一两个工作日给你同步二面反馈，谢谢林哲！"
+      }
+    ]
+  },
+  {
+    "id": "iv_demo_sample_02",
+    "createdAt": "2026-04-12T05:10:00.000Z",
+    "candidateName": "苏婉",
+    "targetRole": "AI 产品经理",
+    "sourceChannel": "候选人独立免登链接",
+    "personaType": "传统 B 端 SaaS 转型稳健型（业务洞察强）",
+    "personalitySummary": {
+      "label": "慢热谨慎型",
+      "cues": "开场表达简短克制，但在受到温和鼓励后能扎实还原一线销售访谈与采纳率迭代细节",
+      "adaptedStrategy": "放缓语速至 +0%、先肯定业务沉淀再温和抛台阶，成功引导展开真实翻车复盘"
+    },
+    "expectedSalary": "28K-30K",
+    "expectedAvailability": "一个月内",
+    "isIncomplete": false,
+    "overallScore": 80,
+    "recommendation": "建议进入二面（附重点核查点）",
+    "recLevel": "recommend",
+    "summary30s": "苏婉（5年 B 端 SaaS 背景，近半年切入 AI 纪要助手）属于慢热务实型。经温和引导后还原了听 50 通销售录音、把 Prompt 拆成先抽原文证据再判商机、采纳率从 28% 拉到 68% 的真实闭环；期望 28K–30K、在职 1 个月交接，建议进二面并重点考察复杂 Agent 规划深度。",
+    "agendaNotes": [
+      {
+        "id": "q1",
+        "tier": "personalized",
+        "category": "简历了解",
+        "topic": "了解 CRM 销售智能纪要助手的真实落地与翻车迭代",
+        "status": "done",
+        "recordedAnswer": "初期预算串行且误判客套话，跟 10 位头部销售听 50 通录音后拆成先抽原文证据再判断商机并加纠错回流，两周后采纳率从 28% 提到 68%。"
+      },
+      {
+        "id": "q_base_1",
+        "tier": "base",
+        "category": "基础能力",
+        "topic": "AI 产品日常实操体感（遇到效果不准怎么配合优化）",
+        "status": "done",
+        "recordedAnswer": "先回到一线用户录音定位误判模式，再拆解输出结构加人工一键纠错闭环。"
+      },
+      {
+        "id": "q_base_2",
+        "tier": "base",
+        "category": "确认意向",
+        "topic": "求职动机、期望薪资与可到岗时间",
+        "status": "done",
+        "recordedAnswer": "认为纯表单 SaaS 空间见顶、想转全职 AI 产品；在职需 1 个月交接，期望 28K–30K，北京优先。"
+      }
+    ],
+    "redlineChecks": [
+      {
+        "item": "AI 功能真实迭代体感（非套壳包装）",
+        "status": "pass",
+        "detail": "从用户一线录音归因到 Prompt 结构拆解与纠错回流，动作扎实真实。",
+        "evidenceRef": {
+          "quote": "跟着 10 个头部销售听了 50 通录音，把 Prompt 拆成先抽原文证据再判断商机阶段，加了一键纠错回流，两周后采纳率才从 28% 拉到 68%",
+          "turnIndex": 3,
+          "timestamp": "01:42",
+          "verified": true
+        }
+      },
+      {
+        "item": "期望薪资与到岗周期（在职交接）",
+        "status": "pass",
+        "detail": "期望 28K–30K 契合预算，离职交接需 1 个月在目标范围内。",
+        "evidenceRef": {
+          "quote": "我目前在职，拿 Offer 后一个月内能到岗，期望 28K 到 30K 左右，地点优先北京",
+          "turnIndex": 4,
+          "timestamp": "02:35",
+          "verified": true
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "核心经历真实度与深度",
+        "score": 82,
+        "assessed": true,
+        "comment": "虽起步慢热，但追问后复盘的一线销售访谈与采纳率变化极具真实感。",
+        "evidence": {
+          "quote": "跟着 10 个头部销售听了 50 通录音，把 Prompt 拆成先抽原文证据再判断商机阶段，加了一键纠错回流，两周后采纳率才从 28% 拉到 68%",
+          "turnIndex": 3,
+          "timestamp": "01:42",
+          "verified": true
+        }
+      },
+      {
+        "name": "岗位专业基础与实战体感",
+        "score": 76,
+        "assessed": true,
+        "comment": "擅长从业务痛点切入做 Prompt 迭代与交互纠错，AI 项目周期尚短（6 个月），二面可补测多步骤 Agent 场景。",
+        "evidence": {
+          "quote": "刚上线其实挺惨的，销售老吐槽客户预算识别串行，还把客套话当商机",
+          "turnIndex": 3,
+          "timestamp": "01:42",
+          "verified": true
+        }
+      },
+      {
+        "name": "逻辑表达与临场沟通",
+        "score": 78,
+        "assessed": true,
+        "comment": "风格克制稳健，适合 B 端复杂需求沟通，放慢节奏后条理非常清晰。",
+        "evidence": {
+          "quote": "嗯，那个销售纪要助手是我近半年负责的，主要就是在 CRM 里接了大模型，自动帮销售写通话总结",
+          "turnIndex": 2,
+          "timestamp": "00:48",
+          "verified": true
+        }
+      },
+      {
+        "name": "求职动机与岗位匹配度",
+        "score": 82,
+        "assessed": true,
+        "comment": "B 端客户洞察扎实，转全职 AI 产品的思考务实清晰。",
+        "evidence": {
+          "quote": "想转全职 AI 产品主要是觉得纯表单 SaaS 增长空间见顶了，还是想把 AI 真正融进业务流里",
+          "turnIndex": 4,
+          "timestamp": "02:35",
+          "verified": true
+        }
+      },
+      {
+        "name": "薪资/到岗等硬性条件对齐",
+        "score": 83,
+        "assessed": true,
+        "comment": "28K–30K、1 个月到岗、北京办公均符合岗位条件。",
+        "evidence": {
+          "quote": "我目前在职，拿 Offer 后一个月内能到岗，期望 28K 到 30K 左右，地点优先北京",
+          "turnIndex": 4,
+          "timestamp": "02:35",
+          "verified": true
+        }
+      }
+    ],
+    "secondRoundChecklist": [
+      "重点考察其在多轮复杂 Agent 或知识库检索场景下的产品拆解能力。",
+      "了解其与算法团队协作做离线评测与线上指标监控的具体分工深度。"
+    ],
+    "securityAlerts": [],
+    "hrReview": {
+      "decision": "pending",
+      "note": "",
+      "updatedAt": null
+    },
+    "engineUsed": "DeepSeek (deepseek-flash)",
+    "transcriptCount": 9,
+    "transcript": [
+      {
+        "role": "ai",
+        "turnIndex": 1,
+        "timestamp": "00:00",
+        "text": "喂你好，苏婉对吧？我是负责这次初面的林溪，听我这边声音还清楚吧？咱们大概聊十来分钟，我会留个录音笔记方便同步业务负责人，你看方便吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 1,
+        "timestamp": "00:11",
+        "text": "你好林溪，听得清，可以录音的。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 2,
+        "timestamp": "00:15",
+        "text": "好嘞别紧张，咱们就像平时聊天一样。看你简历里企帆那个 CRM 销售智能纪要助手做得挺稳的，能先简单聊聊你在里面主要负责哪块吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 2,
+        "timestamp": "00:48",
+        "text": "嗯，那个销售纪要助手是我近半年负责的，主要就是在 CRM 里接了大模型，自动帮销售写通话总结，目前周活跃还行。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 3,
+        "timestamp": "00:52",
+        "text": "能做到 42% 周活挺不容易的！刚上线时有没有遇到模型总结不太准、销售不太买账的小插曲？后来你是怎么配合调顺的呀？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 3,
+        "timestamp": "01:42",
+        "text": "刚上线其实挺惨的，销售老吐槽客户预算识别串行，还把客套话当商机。后来我跟着 10 个头部销售听了 50 通录音，把 Prompt 拆成先抽原文证据再判断商机阶段，加了一键纠错回流，两周后采纳率才从 28% 拉到 68%。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 4,
+        "timestamp": "01:47",
+        "text": "这个从一线录音找原因再加纠错回流的办法太扎实了！咱们顺手核对下意向：这次想看全职 AI 产品主要看重啥，期望薪资、到岗时间和城市方便同步下吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 4,
+        "timestamp": "02:35",
+        "text": "想转全职 AI 产品主要是觉得纯表单 SaaS 增长空间见顶了，还是想把 AI 真正融进业务流里。我目前在职，拿 Offer 后一个月内能到岗，期望 28K 到 30K 左右，地点优先北京。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 5,
+        "timestamp": "02:40",
+        "text": "非常清晰，我都帮你记全啦！关于团队或后续流程你还有什么想问的吗？没有的话咱们今天就先聊到这儿，一两个工作日给你同步反馈！"
+      }
+    ]
+  },
+  {
+    "id": "iv_demo_sample_03",
+    "createdAt": "2026-04-12T04:05:00.000Z",
+    "candidateName": "陈宇航",
+    "targetRole": "AI 产品经理",
+    "sourceChannel": "HR 内部演练间",
+    "personaType": "985 硕士高潜活跃型（动手能力强，易发散）",
+    "personalitySummary": {
+      "label": "健谈发散型",
+      "cues": "对 AI 趋势热情极高，前半段容易聊到行业宏大叙事，但被温和收束后能迅速回到动手指标",
+      "adaptedStrategy": "先肯定热情并保持 +6% 明快节奏，用短句温柔拉回个人开源延迟优化与离职真实原因"
+    },
+    "expectedSalary": "26K",
+    "expectedAvailability": "两周内能到岗",
+    "isIncomplete": false,
+    "overallScore": 76,
+    "recommendation": "建议进入二面（附重点核查点）",
+    "recLevel": "recommend",
+    "summary30s": "陈宇航（人机交互硕士 + 1 年经验 + 开源 VoiceNote 320 Stars）自驱力与语音延迟优化体感突出（首字延迟 4s→1.3s），轻语 3 个月变动源于公司转型海外短剧，期望 26K 两周内到岗；偶有发散，但收束配合度高，建议作为高潜新人进入二面验证复杂业务落地定力。",
+    "agendaNotes": [
+      {
+        "id": "q1",
+        "tier": "personalized",
+        "category": "简历了解",
+        "topic": "了解个人开源 VoiceNote Agent 的动手亮点与体验优化",
+        "status": "done",
+        "recordedAnswer": "独立优化流式断句与推理延迟，把总结首字延迟从 4 秒压到 1.3 秒。"
+      },
+      {
+        "id": "q2",
+        "tier": "personalized",
+        "category": "核对信息",
+        "topic": "温和了解轻语 AI 3 个月短段变动原因与长期方向",
+        "status": "done",
+        "recordedAnswer": "因创业团队突然转向海外短剧，与个人聚焦工具类 AI 方向不合而离职。"
+      },
+      {
+        "id": "q_base_1",
+        "tier": "base",
+        "category": "确认意向",
+        "topic": "求职动机、期望薪资、到岗时间与城市",
+        "status": "done",
+        "recordedAnswer": "期望 26K，两周内能到岗，北京上海都接受；反问期权条款已记录待二面 HRBP 对齐。"
+      }
+    ],
+    "redlineChecks": [
+      {
+        "item": "3 个月创业变动原因核实",
+        "status": "warn",
+        "detail": "因创业公司突然转型海外短剧导致方向不合，原因合理但二面建议关注长期定力。",
+        "evidenceRef": {
+          "quote": "轻语那 3 个月是因为老板突然转去做海外短剧，跟我想做工具类 AI 不合才走的",
+          "turnIndex": 3,
+          "timestamp": "01:36",
+          "verified": true
+        }
+      },
+      {
+        "item": "期望薪资与到岗意愿",
+        "status": "pass",
+        "detail": "期望 26K 性价比高，两周内可到岗，北京/上海均接受。",
+        "evidenceRef": {
+          "quote": "我期望 26K，两周内能到岗，北京上海都行",
+          "turnIndex": 4,
+          "timestamp": "02:24",
+          "verified": true
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "核心经历真实度与深度",
+        "score": 78,
+        "assessed": true,
+        "comment": "个人开源项目动手体感真实，对语音流式延迟有清晰实操经验。",
+        "evidence": {
+          "quote": "开源项目是我自己抠延迟和断句，把总结首字延迟从 4 秒压到了 1.3 秒",
+          "turnIndex": 3,
+          "timestamp": "01:36",
+          "verified": true
+        }
+      },
+      {
+        "name": "岗位专业基础与实战体感",
+        "score": 79,
+        "assessed": true,
+        "comment": "对语音交互与模型延迟敏感度高，但在中大型企业级 B 端复杂流程上的历练仍偏浅。",
+        "evidence": {
+          "quote": "开源项目是我自己抠延迟和断句，把总结首字延迟从 4 秒压到了 1.3 秒",
+          "turnIndex": 3,
+          "timestamp": "01:36",
+          "verified": true
+        }
+      },
+      {
+        "name": "逻辑表达与临场沟通",
+        "score": 72,
+        "assessed": true,
+        "comment": "表达热情但容易聊偏到宏大趋势，提醒后能笑着自纠并迅速切回具体事实。",
+        "evidence": {
+          "quote": "其实我特别看好未来语音交互，我觉得以后手机上的 App 都会消失变成超级 Agent 入口，现在行业里世界模型和具身智能卷得特别厉害",
+          "turnIndex": 2,
+          "timestamp": "00:54",
+          "verified": true
+        }
+      },
+      {
+        "name": "求职动机与岗位匹配度",
+        "score": 74,
+        "assessed": true,
+        "comment": "明确聚焦工具类 AI 应用，需二面确认在相对稳健的企业业务线中的耐力与期待。",
+        "evidence": {
+          "quote": "轻语那 3 个月是因为老板突然转去做海外短剧，跟我想做工具类 AI 不合才走的",
+          "turnIndex": 3,
+          "timestamp": "01:36",
+          "verified": true
+        }
+      },
+      {
+        "name": "薪资/到岗等硬性条件对齐",
+        "score": 82,
+        "assessed": true,
+        "comment": "26K、两周到岗、北京/上海均接受，整体硬性条件非常灵活。",
+        "evidence": {
+          "quote": "我期望 26K，两周内能到岗，北京上海都行",
+          "turnIndex": 4,
+          "timestamp": "02:24",
+          "verified": true
+        }
+      }
+    ],
+    "secondRoundChecklist": [
+      "评估其在企业级商业化约束下（而非纯极客个人项目）做枯燥业务迭代的耐心与稳定性。",
+      "二面 HRBP 同步解答其关心的期权归属条款与汇报线背景（初面已按零幻觉规则留痕未编造）。"
+    ],
+    "securityAlerts": [],
+    "hrReview": {
+      "decision": "pending",
+      "note": "",
+      "updatedAt": null
+    },
+    "engineUsed": "DeepSeek (deepseek-flash)",
+    "transcriptCount": 9,
+    "transcript": [
+      {
+        "role": "ai",
+        "turnIndex": 1,
+        "timestamp": "00:00",
+        "text": "喂你好，陈宇航对吧？我是负责这次初面的林溪，听我这边声音还清楚吧？咱们大概聊十来分钟，我会留个录音笔记方便同步业务负责人，你看方便吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 1,
+        "timestamp": "00:10",
+        "text": "哈喽林溪！声音超清楚，录音完全没问题！"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 2,
+        "timestamp": "00:14",
+        "text": "哈哈状态真好！我看你简历里自己做了 VoiceNote Agent 开源项目还拿了 320 个 Star，挺酷的，能先简单聊聊你当时主要抠了哪块体验吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 2,
+        "timestamp": "00:54",
+        "text": "其实我特别看好未来语音交互，我觉得以后手机上的 App 都会消失变成超级 Agent 入口，现在行业里世界模型和具身智能卷得特别厉害，咱们完全可以颠覆整个办公软件生态……"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 3,
+        "timestamp": "00:58",
+        "text": "哈哈听得出你对行业特别有热情！咱们先收回来聊聊你亲手做的部分：VoiceNote 你具体怎么优化延迟的？另外轻语那 3 个月方便轻松聊下变动原因吗？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 3,
+        "timestamp": "01:36",
+        "text": "哈哈不好意思扯远了。轻语那 3 个月是因为老板突然转去做海外短剧，跟我想做工具类 AI 不合才走的。开源项目是我自己抠延迟和断句，把总结首字延迟从 4 秒压到了 1.3 秒。"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 4,
+        "timestamp": "01:41",
+        "text": "4 秒压到 1.3 秒动手能力真不错！咱们顺手核对下基础条件：期望薪资、最快什么时候能到岗、北京上海城市怎么看呀？"
+      },
+      {
+        "role": "candidate",
+        "turnIndex": 4,
+        "timestamp": "02:24",
+        "text": "我期望 26K，两周内能到岗，北京上海都行。对了，具体期权归属条款和我未来直属老板背景能先透露下吗？"
+      },
+      {
+        "role": "ai",
+        "turnIndex": 5,
+        "timestamp": "02:29",
+        "text": "26K 两周内到岗我都记好啦！期权归属条款和汇报线细节我手头没拿到最终口径，怕说不准误导你，我记下来留给二面负责人和 HRBP 当面跟你对齐。今天就先聊到这儿，一两个工作日给你反馈！"
+      }
+    ]
+  }
+]
